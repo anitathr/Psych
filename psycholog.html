@@ -337,30 +337,28 @@ const J = {
   weekStart(jy,jm){const g=J.toGreg(jy,jm,1);const dow=g.getDay();return(dow+1)%7;/* Sat=0 */},
 };
 
-// Reliable Jalali from Gregorian (simple linear approach)
+// Reliable Jalali from Gregorian — anchored to 1405/1/1 = 2026-03-21 (verified)
 function gregToJalali(date){
-  // Use a known epoch: 1970-01-01 = 1348-10-11
-  const epoch=new Date(1970,0,1);
-  const days=Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-epoch)/86400000);
-  // Start from 1348/10/11
-  let jy=1348,jm=10,jd=11;
-  let rem=days;
-  function addDays(y,m,d,n){
-    d+=n;
+  const anchor=new Date(2026,2,21); // 1405/1/1
+  const diff=Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-anchor)/86400000);
+  let y=1405,m=1,d=1;
+  let rem=diff;
+  if(rem>=0){
     while(true){
       const dm=J.daysInMonth(y,m);
-      if(d<=dm)return{y,m,d};
-      d-=dm;m++;
+      if(rem<dm){return{y,m,d:d+rem};}
+      rem-=dm;m++;
       if(m>12){m=1;y++;}
     }
+  } else {
+    rem=-rem;
+    d=d-1;
+    while(rem>0){
+      if(d>0){rem--;d--;}
+      else{m--;if(m<1){m=12;y--;}d=J.daysInMonth(y,m)-1;rem--;}
+    }
+    return{y,m,d:d+1};
   }
-  function subDays(y,m,d,n){
-    d-=n;
-    while(d<=0){m--;if(m<1){m=12;y--;}d+=J.daysInMonth(y,m);}
-    return{y,m,d};
-  }
-  if(rem>=0) return addDays(jy,jm,jd,rem);
-  else return subDays(jy,jm,jd,-rem);
 }
 
 function jalaliToGreg(jy,jm,jd){return J.toGreg(jy,jm,jd);}
