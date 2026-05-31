@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="روانپزشک"/>
+<meta name="theme-color" content="#f5f0eb"/>
+<title>دفتر روانپزشک</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #f5f0eb;
+  --surface: #ffffff;
+  --surface2: #faf7f4;
+  --border: #e8e0d6;
+  --border2: #d4c8bb;
+  --text: #2c2520;
+  --text2: #7a6f65;
+  --text3: #b0a396;
+  --accent: #6b8f71;
+  --accent-light: #e8f2ea;
+  --accent2: #8b6f5e;
+  --danger: #c0392b;
+  --danger-light: #fdf0ee;
+  --warn: #d4860a;
+  --warn-light: #fef8ee;
+  --gold: #b8860b;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+  --nav-h: 60px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Layout ── */
+#app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+#main { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px); }
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* ── Bottom Nav ── */
+#bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  z-index: 50;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; border: none; background: none; color: var(--text3);
+  font-family: inherit; font-size: 11px; cursor: pointer; transition: color .2s;
+  padding: 8px 0;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Header ── */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.page-title { font-size: 20px; font-weight: 700; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.card-body { padding: 14px 16px; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); padding: 9px 16px; font-family: inherit; font-size: 13px; font-weight: 500; border: none; cursor: pointer; transition: all .15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:active { background: #527a58; }
+.btn-ghost { background: none; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:active { background: var(--surface2); }
+.btn-danger { background: none; border: 1px solid #e8c8c4; color: var(--danger); }
+.btn-danger:active { background: var(--danger-light); }
+.btn-icon { padding: 7px; border-radius: var(--radius-sm); background: none; border: 1px solid var(--border); color: var(--text2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon:active { background: var(--surface2); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ── Chips ── */
+.chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 500; }
+.chip-paid { background: var(--accent-light); color: var(--accent); }
+.chip-unpaid { background: var(--warn-light); color: var(--warn); }
+
+/* ── Form ── */
+.form-group { margin-bottom: 14px; }
+label.form-label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+input, textarea, select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  font-family: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+  outline: none; transition: border-color .15s; appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 80px; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a6f65' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 12px center; padding-left: 32px; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 100;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+  transform: translateY(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.modal-title { font-size: 17px; font-weight: 700; }
+.modal-handle { width: 40px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 16px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── Calendar ── */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cal-title { font-size: 17px; font-weight: 700; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-header-cell { text-align: center; font-size: 11px; color: var(--text3); padding: 4px 0 8px; font-weight: 500; }
+.cal-cell {
+  aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; padding: 4px 2px 3px;
+  cursor: pointer; border: 1.5px solid transparent; transition: all .15s; position: relative;
+}
+.cal-cell:active { background: var(--surface2); }
+.cal-cell.has-sessions { background: var(--surface); border-color: var(--border); }
+.cal-cell.selected { border-color: var(--accent) !important; background: var(--accent-light); }
+.cal-cell.today .day-num { color: var(--accent); font-weight: 700; }
+.cal-cell.today::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 4px; }
+.day-num { font-size: 13px; font-weight: 500; color: var(--text); }
+.cal-cell.empty .day-num { color: transparent; cursor: default; }
+.dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.dot { width: 5px; height: 5px; border-radius: 50%; }
+.day-count { font-size: 9px; color: var(--text3); margin-top: 1px; }
+
+/* ── Day Panel ── */
+.day-panel { margin-top: 14px; }
+.section-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 10px; }
+
+/* ── Session Row ── */
+.session-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border); margin-bottom: 8px;
+}
+.session-time { font-size: 13px; font-weight: 600; color: var(--text); min-width: 78px; }
+.session-info { flex: 1; min-width: 0; }
+.session-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-note { font-size: 12px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* ── Patient Card ── */
+.patient-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px; background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border); margin-bottom: 10px; cursor: pointer;
+  transition: border-color .15s;
+}
+.patient-card:active { border-color: var(--accent); background: var(--accent-light); }
+.avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+.patient-meta { flex: 1; min-width: 0; }
+.patient-name { font-size: 15px; font-weight: 600; }
+.patient-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+/* ── Patient Detail ── */
+.back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: var(--accent); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; margin-bottom: 14px; padding: 0; }
+.stat-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.stat-box { flex: 1; background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; text-align: center; border: 1px solid var(--border); }
+.stat-val { font-size: 24px; font-weight: 700; }
+.stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* ── Toggle ── */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.toggle { position: relative; width: 46px; height: 26px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--border2); border-radius: 13px; cursor: pointer; transition: .2s; }
+.toggle-slider:before { content: ''; position: absolute; width: 20px; height: 20px; right: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+.toggle input:checked + .toggle-slider { background: var(--accent); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(-20px); }
+
+/* ── Hour Slots ── */
+.hour-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.hour-btn { padding: 10px 4px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface); font-family: inherit; font-size: 12px; cursor: pointer; text-align: center; transition: all .15s; color: var(--text); }
+.hour-btn.taken { background: var(--surface2); color: var(--text3); border-color: var(--border); cursor: not-allowed; opacity: .5; }
+.hour-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.hour-btn:not(.taken):not(.selected):active { border-color: var(--accent); }
+
+/* ── Autosave toast ── */
+#toast {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%) translateY(-80px);
+  background: var(--text); color: #fff; border-radius: 20px; padding: 8px 18px;
+  font-size: 13px; z-index: 200; transition: transform .3s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Color picker ── */
+.color-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.color-dot { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: border-color .15s; }
+.color-dot.active { border-color: var(--text); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; stroke: var(--border2); }
+.empty-state p { font-size: 14px; }
+
+hr.divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="main">
+    <!-- Calendar Page -->
+    <div class="page active" id="page-cal">
+      <div class="page-header">
+        <span class="page-title" id="cal-title"></span>
+        <div style="display:flex;gap:8px">
+          <button class="btn-icon" onclick="calShift(-1)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="btn-icon" onclick="calToday()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </button>
+          <button class="btn-icon" onclick="calShift(1)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="card card-body" style="margin-bottom:14px">
+        <div class="cal-grid" id="cal-headers"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div id="day-panel" class="day-panel" style="display:none"></div>
+    </div>
+
+    <!-- Patients Page -->
+    <div class="page" id="page-patients">
+      <div class="page-header">
+        <span class="page-title">بیماران</span>
+        <button class="btn btn-primary btn-sm" onclick="openAddPatient()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          بیمار جدید
+        </button>
+      </div>
+      <div id="patients-list"></div>
+    </div>
+
+    <!-- Patient Detail Page -->
+    <div class="page" id="page-detail">
+      <button class="back-btn" onclick="showPage('patients')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        بازگشت
+      </button>
+      <div id="patient-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div id="bottom-nav">
+    <button class="nav-item active" id="nav-cal" onclick="showPage('cal')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      تقویم
+    </button>
+    <button class="nav-item" id="nav-patients" onclick="showPage('patients')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      بیماران
+    </button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast">ذخیره شد ✓</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  JALALI CALENDAR FUNCTIONS
+// ══════════════════════════════════════════════
+const J = {
+  isLeap(y){const a=[1,5,9,13,17,22,26,30];return a.includes(((y-474)%2820+474+38)%2820%128);},
+  daysInMonth(y,m){return m<=6?31:m<=11?30:J.isLeap(y)?30:29;},
+  toGreg(jy,jm,jd){
+    let epBase=jy-(jy>=0?474:473),epYear=474+epBase%2820;
+    let offset=jd+(jm<=6?(jm-1)*31:(jm-1)*30+6)+Math.floor((epYear*682-110)/2816)+(epYear-1)*365+Math.floor(epBase/2820)*1029983+1948319.5-0.5;
+    let jdn=Math.round(offset),l=jdn-1867216.25,n=Math.floor(l/36524.25),a=l-Math.floor(36524.25*n),b=a+1+Math.floor(a/1461),c=Math.floor((b-122.1)/365.25),d=365*c+Math.floor(c/4),e=Math.floor((b-d)/30.6001);
+    let day=b-d-Math.floor(30.6001*e);
+    let month=e<14?e-1:e-13;
+    let year=month>2?c-4716:c-4715;
+    return new Date(year,month-1,day);
+  },
+  fromGreg(date){
+    const gy=date.getFullYear(),gm=date.getMonth()+1,gd=date.getDate();
+    let jdn=Math.floor((gy+(gm-1)/12+gd/365)*365.25);
+    // simple approach via epoch
+    const d0=new Date(622,2,22);
+    const diff=Math.round((date-d0)/86400000);
+    let y=474;let remaining=diff;
+    // Iterate
+    while(true){
+      const dy=J.isLeap(y)?366:365;
+      if(remaining<dy)break;
+      remaining-=dy;y++;
+    }
+    let m=1;
+    while(true){
+      const dm=J.daysInMonth(y,m);
+      if(remaining<dm)break;
+      remaining-=dm;m++;
+    }
+    return{y,m,d:remaining+1};
+  },
+  format(y,m,d){return`${y}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;},
+  monthName(m){return['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][m-1];},
+  dayNames:['ش','ی','د','س','چ','پ','ج'],
+  // Jalali week starts Saturday(6 in JS)
+  weekStart(jy,jm){const g=J.toGreg(jy,jm,1);const dow=g.getDay();return(dow+1)%7;/* Sat=0 */},
+};
+
+// Reliable Jalali from Gregorian (simple linear approach)
+function gregToJalali(date){
+  // Use a known epoch: 1970-01-01 = 1348-10-11
+  const epoch=new Date(1970,0,1);
+  const days=Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-epoch)/86400000);
+  // Start from 1348/10/11
+  let jy=1348,jm=10,jd=11;
+  let rem=days;
+  function addDays(y,m,d,n){
+    d+=n;
+    while(true){
+      const dm=J.daysInMonth(y,m);
+      if(d<=dm)return{y,m,d};
+      d-=dm;m++;
+      if(m>12){m=1;y++;}
+    }
+  }
+  function subDays(y,m,d,n){
+    d-=n;
+    while(d<=0){m--;if(m<1){m=12;y--;}d+=J.daysInMonth(y,m);}
+    return{y,m,d};
+  }
+  if(rem>=0) return addDays(jy,jm,jd,rem);
+  else return subDays(jy,jm,jd,-rem);
+}
+
+function jalaliToGreg(jy,jm,jd){return J.toGreg(jy,jm,jd);}
+
+function todayJalali(){return gregToJalali(new Date());}
+function jDateStr(jy,jm,jd){return`${jy}-${String(jm).padStart(2,'0')}-${String(jd).padStart(2,'0')}`;}
+function parseJDate(s){const[y,m,d]=s.split('-').map(Number);return{y,m,d};}
+function formatJDate(s){const{y,m,d}=parseJDate(s);return`${d} ${J.monthName(m)} ${y}`;}
+function formatHour(h){return`${String(h).padStart(2,'0')}:۰۰ – ${String(h+1).padStart(2,'0')}:۰۰`;}
+function toFarsiNum(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+
+// ══════════════════════════════════════════════
+//  STATE & PERSISTENCE
+// ══════════════════════════════════════════════
+const STORAGE_KEY='psycholog_v1';
+let state={patients:[],sessions:[]};
+let saveTimer=null;
+
+function load(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s)state=JSON.parse(s);}catch(e){}
+}
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+    showToast();
+  },600);
+}
+function showToast(){
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+const HOURS=[9,10,11,12,13,14,15,16];
+const MAX_PER_DAY=8;
+const COLORS=['#6b8f71','#7c6f9e','#8b6f5e','#5e7e8b','#9e7c5e','#5e8b7e','#8b5e7e','#7e8b5e'];
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+let currentPage='cal';
+let currentPatientId=null;
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  currentPage=p;
+  const pageEl=document.getElementById(`page-${p}`);
+  if(pageEl) pageEl.classList.add('active');
+  const navEl=document.getElementById(`nav-${p==='detail'?'patients':p}`);
+  if(navEl) navEl.classList.add('active');
+  document.getElementById('main').scrollTop=0;
+  if(p==='patients') renderPatients();
+  if(p==='detail') renderPatientDetail();
+}
+
+// ══════════════════════════════════════════════
+//  CALENDAR
+// ══════════════════════════════════════════════
+let calView=todayJalali(); // {y,m,d}
+calView={y:calView.y,m:calView.m};
+let selectedDay=null;
+
+function calShift(dir){
+  calView.m+=dir;
+  if(calView.m>12){calView.m=1;calView.y++;}
+  if(calView.m<1){calView.m=12;calView.y--;}
+  selectedDay=null;
+  renderCal();
+}
+function calToday(){
+  const t=todayJalali();
+  calView={y:t.y,m:t.m};
+  selectedDay=null;
+  renderCal();
+}
+
+function sessionsForDay(ds){return state.sessions.filter(s=>s.date===ds);}
+function patientById(id){return state.patients.find(p=>p.id===id);}
+
+function renderCal(){
+  const {y,m}=calView;
+  document.getElementById('cal-title').textContent=`${J.monthName(m)} ${toFarsiNum(y)}`;
+
+  // Headers (Sat..Fri)
+  const hEl=document.getElementById('cal-headers');
+  hEl.innerHTML=J.dayNames.map(d=>`<div class="cal-header-cell">${d}</div>`).join('');
+
+  // Days
+  const grid=document.getElementById('cal-grid');
+  const startDow=J.weekStart(y,m); // 0=Sat
+  const daysInM=J.daysInMonth(y,m);
+  const today=todayJalali();
+  let html='';
+  for(let i=0;i<startDow;i++) html+=`<div class="cal-cell empty"><span class="day-num"></span></div>`;
+  for(let d=1;d<=daysInM;d++){
+    const ds=jDateStr(y,m,d);
+    const sess=sessionsForDay(ds);
+    const isToday=today.y===y&&today.m===m&&today.d===d;
+    const isSel=selectedDay===ds;
+    let classes='cal-cell';
+    if(isToday) classes+=' today';
+    if(isSel) classes+=' selected';
+    if(sess.length>0) classes+=' has-sessions';
+    const dots=sess.slice(0,5).map(s=>{
+      const p=patientById(s.patientId);
+      return`<span class="dot" style="background:${p?.color||'#aaa'}"></span>`;
+    }).join('');
+    const countLabel=sess.length>0?`<div class="day-count">${toFarsiNum(sess.length)}/${toFarsiNum(MAX_PER_DAY)}</div>`:'';
+    html+=`<div class="${classes}" onclick="selectDay('${ds}')">
+      <span class="day-num">${toFarsiNum(d)}</span>
+      <div class="dots">${dots}</div>
+      ${countLabel}
+    </div>`;
+  }
+  grid.innerHTML=html;
+  renderDayPanel();
+}
+
+function selectDay(ds){
+  selectedDay=selectedDay===ds?null:ds;
+  renderCal();
+  if(selectedDay){
+    setTimeout(()=>document.getElementById('day-panel').scrollIntoView({behavior:'smooth',block:'start'}),100);
+  }
+}
+
+function renderDayPanel(){
+  const panel=document.getElementById('day-panel');
+  if(!selectedDay){panel.style.display='none';return;}
+  panel.style.display='block';
+  const sess=sessionsForDay(selectedDay).sort((a,b)=>a.hour-b.hour);
+  const full=sess.length>=MAX_PER_DAY;
+  let html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <span class="section-title">${formatJDate(selectedDay)}</span>
+    <button class="btn btn-primary btn-sm" onclick="openAddSession()" ${full?'disabled style="opacity:.4"':''}>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      جلسه جدید
+    </button>
+  </div>`;
+  if(sess.length===0){
+    html+=`<div class="empty-state"><p>جلسه‌ای ثبت نشده</p></div>`;
+  } else {
+    sess.forEach(s=>{
+      const p=patientById(s.patientId);
+      const paidChip=s.paid?'<span class="chip chip-paid">پرداخت شده</span>':'<span class="chip chip-unpaid">پرداخت نشده</span>';
+      html+=`<div class="session-row">
+        <div class="session-time">${s.hour||''}</div>
+        <div class="session-info">
+          <div class="session-name">${p?.name||'—'}</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:3px">${paidChip}</div>
+          ${s.notes?`<div class="session-note">${s.notes}</div>`:''}
+        </div>
+        <div class="session-actions">
+          <button class="btn-icon" onclick="openEditSession('${s.id}')" title="ویرایش">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" onclick="deleteSession('${s.id}')" title="حذف" style="color:var(--danger)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </div>`;
+    });
+  }
+  panel.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════
+//  PATIENTS
+// ══════════════════════════════════════════════
+function renderPatients(){
+  const el=document.getElementById('patients-list');
+  if(state.patients.length===0){
+    el.innerHTML=`<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <p>بیماری ثبت نشده</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML=state.patients.map(p=>{
+    const pSess=state.sessions.filter(s=>s.patientId===p.id);
+    const unpaid=pSess.filter(s=>!s.paid).length;
+    const initials=p.name.trim().split(' ').map(w=>w[0]).slice(0,2).join('');
+    return`<div class="patient-card" onclick="openPatientDetail('${p.id}')">
+      <div class="avatar" style="background:${p.color}22;color:${p.color}">${initials}</div>
+      <div class="patient-meta">
+        <div class="patient-name">${p.name}</div>
+        <div class="patient-sub">${p.phone||''}</div>
+        <div class="badges">
+          <span class="chip" style="background:var(--surface2);color:var(--text2)">${toFarsiNum(pSess.length)} جلسه</span>
+          ${unpaid>0?`<span class="chip chip-unpaid">${toFarsiNum(unpaid)} پرداخت نشده</span>`:''}
+        </div>
+      </div>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`;
+  }).join('');
+}
+
+function openPatientDetail(id){
+  currentPatientId=id;
+  showPage('detail');
+}
+
+function renderPatientDetail(){
+  const p=patientById(currentPatientId);
+  if(!p){showPage('patients');return;}
+  const pSess=state.sessions.filter(s=>s.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date)||a.hour-b.hour);
+  const paid=pSess.filter(s=>s.paid).length;
+  const unpaid=pSess.filter(s=>!s.paid).length;
+  const initials=p.name.trim().split(' ').map(w=>w[0]).slice(0,2).join('');
+
+  let sessHtml=pSess.length===0
+    ?`<div class="empty-state"><p>جلسه‌ای ثبت نشده</p></div>`
+    :pSess.map(s=>`<div class="session-row">
+      <div>
+        <div class="session-time" style="font-size:12px;min-width:60px">${s.hour||''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${formatJDate(s.date)}</div>
+      </div>
+      <div class="session-info">
+        <div>${s.paid?'<span class="chip chip-paid">پرداخت شده</span>':'<span class="chip chip-unpaid">پرداخت نشده</span>'}</div>
+        ${s.notes?`<div class="session-note" style="white-space:normal;margin-top:4px">${s.notes}</div>`:''}
+      </div>
+      <div class="session-actions">
+        <button class="btn-icon" onclick="openEditSession('${s.id}')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="btn-icon" onclick="deleteSession('${s.id}',true)" style="color:var(--danger)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('patient-detail-content').innerHTML=`
+    <div class="card card-body" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        <div class="avatar" style="background:${p.color}22;color:${p.color};width:54px;height:54px;font-size:22px">${initials}</div>
+        <div style="flex:1">
+          <div style="font-size:18px;font-weight:700">${p.name}</div>
+          <div style="font-size:13px;color:var(--text2)">${p.phone||''}</div>
+          <div style="font-size:13px;color:var(--text2)">${p.email||''}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="openEditPatient('${p.id}')">ویرایش</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">حذف</button>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--text)">${toFarsiNum(pSess.length)}</div>
+        <div class="stat-label">کل جلسات</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--accent)">${toFarsiNum(paid)}</div>
+        <div class="stat-label">پرداخت شده</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--warn)">${toFarsiNum(unpaid)}</div>
+        <div class="stat-label">پرداخت نشده</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span class="section-title">تاریخچه جلسات</span>
+      <button class="btn btn-primary btn-sm" onclick="openAddSession('${p.id}')">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        جلسه جدید
+      </button>
+    </div>
+    ${sessHtml}
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  SESSION MODAL
+// ══════════════════════════════════════════════
+let editingSessionId=null;
+let sessionFormData={date:'',hour:null,patientId:'',paid:false,notes:''};
+
+function openAddSession(forPatientId){
+  editingSessionId=null;
+  const t=todayJalali();
+  sessionFormData={
+    date: selectedDay || jDateStr(t.y,t.m,t.d),
+    hour: null,
+    patientId: forPatientId||currentPatientId||(state.patients[0]?.id||''),
+    paid: false,
+    notes: ''
+  };
+  showSessionModal();
+}
+
+function openEditSession(id){
+  const s=state.sessions.find(x=>x.id===id);
+  if(!s)return;
+  editingSessionId=id;
+  sessionFormData={...s};
+  showSessionModal();
+}
+
+function showSessionModal(){
+  const isEdit=!!editingSessionId;
+  const {date,hour,patientId,paid,notes}=sessionFormData;
+
+  // Taken times on this day (excluding current session if editing)
+  const takenTimes=state.sessions
+    .filter(s=>s.date===date&&s.id!==editingSessionId)
+    .map(s=>s.hour); // hour stored as "HH:MM" string now
+
+  const dayFull=!isEdit&&takenTimes.length>=MAX_PER_DAY;
+
+  // Patient options
+  const patOpts=state.patients.map(p=>`<option value="${p.id}" ${p.id===patientId?'selected':''}>${p.name}</option>`).join('');
+
+  // Booked times list for reference
+  const bookedList=takenTimes.length>0
+    ?`<div style="font-size:11px;color:var(--text3);margin-top:6px">رزرو شده این روز: ${takenTimes.join(' — ')}</div>`
+    :'';
+
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-header">
+      <span class="modal-title">${isEdit?'ویرایش جلسه':'جلسه جدید'}</span>
+      <button class="btn-icon" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">تاریخ (شمسی)</label>
+      <input type="text" id="sf-date" value="${date}" placeholder="مثال: ۱۴۰۳-۰۲-۱۵" oninput="sfDateChange(this.value)"/>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">فرمت: سال-ماه-روز</div>
+    </div>
+    ${state.patients.length===0
+      ?`<div style="color:var(--warn);font-size:13px;margin-bottom:12px">ابتدا یک بیمار اضافه کنید.</div>`
+      :`<div class="form-group">
+        <label class="form-label">بیمار</label>
+        <select id="sf-patient" onchange="sfPatientChange(this.value)">${patOpts}</select>
+      </div>`
+    }
+    <div class="form-group">
+      <label class="form-label">ساعت جلسه</label>
+      <input type="time" id="sf-hour" value="${hour||''}" style="direction:ltr;text-align:left" ${dayFull?'disabled':''}/>
+      ${bookedList}
+      ${dayFull?`<div style="color:var(--danger);font-size:12px;margin-top:6px">این روز کاملاً رزرو شده است (${MAX_PER_DAY}/${MAX_PER_DAY}).</div>`:''}
+    </div>
+    <div class="form-group">
+      <div class="toggle-row">
+        <span style="font-weight:500">پرداخت شده</span>
+        <label class="toggle">
+          <input type="checkbox" id="sf-paid" ${paid?'checked':''} onchange="sessionFormData.paid=this.checked">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">یادداشت جلسه</label>
+      <textarea id="sf-notes" placeholder="یادداشت‌های جلسه...">${notes}</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn btn-primary" onclick="saveSession()">ذخیره</button>
+    </div>
+  `;
+  openModal();
+}
+
+function sfDateChange(v){
+  sessionFormData.date=v;
+  sessionFormData.hour='';
+  showSessionModal();
+}
+function sfPatientChange(v){sessionFormData.patientId=v;}
+
+
+function saveSession(){
+  const dateEl=document.getElementById('sf-date');
+  const notesEl=document.getElementById('sf-notes');
+  const paidEl=document.getElementById('sf-paid');
+  const patEl=document.getElementById('sf-patient');
+  const hourEl=document.getElementById('sf-hour');
+  if(dateEl) sessionFormData.date=dateEl.value.trim();
+  if(notesEl) sessionFormData.notes=notesEl.value;
+  if(paidEl) sessionFormData.paid=paidEl.checked;
+  if(patEl) sessionFormData.patientId=patEl.value;
+  if(hourEl) sessionFormData.hour=hourEl.value;
+  if(!sessionFormData.date||!sessionFormData.patientId||!sessionFormData.hour){
+    alert('لطفاً تاریخ، بیمار و ساعت را وارد کنید.');return;
+  }
+  const conflict=state.sessions.find(s=>s.date===sessionFormData.date&&s.hour===sessionFormData.hour&&s.id!==editingSessionId);
+  if(conflict){
+    const p=patientById(conflict.patientId);
+    alert('ساعت '+sessionFormData.hour+' قبلاً برای '+(p?.name||'بیمار دیگری')+' رزرو شده است.');return;
+  }
+  if(editingSessionId){
+    const idx=state.sessions.findIndex(s=>s.id===editingSessionId);
+    if(idx>=0) state.sessions[idx]={...sessionFormData,id:editingSessionId};
+  } else {
+    state.sessions.push({...sessionFormData,id:uid()});
+  }
+  save();
+  closeModal();
+  renderCal();
+  if(currentPage==='detail') renderPatientDetail();
+}
+
+function deleteSession(id,fromDetail){
+  if(!confirm('این جلسه حذف شود؟')) return;
+  state.sessions=state.sessions.filter(s=>s.id!==id);
+  save();
+  renderCal();
+  if(fromDetail||currentPage==='detail') renderPatientDetail();
+}
+
+// ══════════════════════════════════════════════
+//  PATIENT MODAL
+// ══════════════════════════════════════════════
+let editingPatientId=null;
+let patientFormData={name:'',phone:'',email:'',color:COLORS[0]};
+
+function openAddPatient(){
+  editingPatientId=null;
+  patientFormData={name:'',phone:'',email:'',color:COLORS[0]};
+  showPatientModal();
+}
+function openEditPatient(id){
+  const p=patientById(id);if(!p)return;
+  editingPatientId=id;
+  patientFormData={...p};
+  showPatientModal();
+}
+
+function showPatientModal(){
+  const isEdit=!!editingPatientId;
+  const {name,phone,email,color}=patientFormData;
+  const colorDots=COLORS.map(c=>`<div class="color-dot ${c===color?'active':''}" style="background:${c}" onclick="selectColor('${c}')"></div>`).join('');
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-header">
+      <span class="modal-title">${isEdit?'ویرایش بیمار':'بیمار جدید'}</span>
+      <button class="btn-icon" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">نام و نام خانوادگی</label>
+      <input type="text" id="pf-name" value="${name}" placeholder="نام بیمار"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">شماره تماس</label>
+      <input type="tel" id="pf-phone" value="${phone}" placeholder="09xx-xxx-xxxx"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ایمیل</label>
+      <input type="email" id="pf-email" value="${email}" placeholder="example@mail.com"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">رنگ برچسب</label>
+      <div class="color-row" id="pf-colors">${colorDots}</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn btn-primary" onclick="savePatient()">ذخیره</button>
+    </div>
+  `;
+  openModal();
+}
+
+function selectColor(c){
+  patientFormData.color=c;
+  document.querySelectorAll('.color-dot').forEach(d=>{
+    d.classList.toggle('active',d.style.background===c||d.getAttribute('style').includes(c));
+  });
+}
+
+function savePatient(){
+  const name=document.getElementById('pf-name')?.value.trim();
+  const phone=document.getElementById('pf-phone')?.value.trim();
+  const email=document.getElementById('pf-email')?.value.trim();
+  if(!name){alert('نام بیمار الزامی است.');return;}
+  if(editingPatientId){
+    const idx=state.patients.findIndex(p=>p.id===editingPatientId);
+    if(idx>=0) state.patients[idx]={...patientFormData,name,phone,email,id:editingPatientId};
+  } else {
+    state.patients.push({...patientFormData,name,phone,email,id:uid()});
+  }
+  save();
+  closeModal();
+  if(currentPage==='patients') renderPatients();
+  if(currentPage==='detail') renderPatientDetail();
+}
+
+function deletePatient(id){
+  if(!confirm('این بیمار و تمام جلساتش حذف شود؟')) return;
+  state.patients=state.patients.filter(p=>p.id!==id);
+  state.sessions=state.sessions.filter(s=>s.patientId!==id);
+  save();
+  showPage('patients');
+}
+
+// ══════════════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════════════
+function openModal(){
+  const ov=document.getElementById('modal-overlay');
+  ov.classList.add('open');
+  document.getElementById('main').style.overflow='hidden';
+}
+function closeModal(){
+  const ov=document.getElementById('modal-overlay');
+  ov.classList.remove('open');
+  document.getElementById('main').style.overflow='';
+}
+function closeModalOnBg(e){if(e.target===document.getElementById('modal-overlay')) closeModal();}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+load();
+renderCal();
+renderPatients();
+</script>
+</body>
+</html>
